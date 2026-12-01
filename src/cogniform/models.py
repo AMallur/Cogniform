@@ -17,13 +17,43 @@ class CallableModel:
 
 
 class OpenAIModel:
-    """Accept an existing openai.OpenAI client, including compatible endpoints."""
-    def __init__(self, client, model: str):
-        self.client, self.model = client, model
+    """Accept an existing ``openai.OpenAI`` client.
+
+    The Responses API is used when the client exposes it.  Older clients and
+    OpenAI-compatible endpoints continue to work through Chat Completions.
+    """
+    def __init__(self, client, model: str, *, use_responses: bool = True):
+        self.client, self.model, self.use_responses = client, model, use_responses
 
     def complete(self, system, user):
+        if self.use_responses and hasattr(self.client, 'responses'):
+            response = self.client.responses.create(
+                model=self.model,
+                instructions=system,
+                input=user,
+            )
+            text = getattr(response, 'output_text', None)
+            if not isinstance(text, str):
+                raise ValueError('OpenAI response did not contain output_text')
+            return text
         response = self.client.chat.completions.create(model=self.model, messages=[{'role':'system','content':system},{'role':'user','content':user}])
         return response.choices[0].message.content
+
+    def complete_json(self, system, user, schema):
+        """Request schema-constrained JSON when the configured API supports it."""
+        if self.use_responses and hasattr(self.client, 'responses'):
+            response = self.client.responses.create(
+                model=self.model,
+                instructions=system,
+                input=user,
+                text={'format': {'type': 'json_schema', 'name': 'cogniform_output',
+                                 'strict': True, 'schema': schema}},
+            )
+            text = getattr(response, 'output_text', None)
+            if not isinstance(text, str):
+                raise ValueError('OpenAI response did not contain output_text')
+            return text
+        return self.complete(system, user)
 
 
 class AnthropicModel:
@@ -51,3 +81,21 @@ def extract_facts(model: Model, text: str, schema: dict):
         if v is not None and schema[k]['kind']=='numeric' and not _numeric(v):
             raise ValueError(f'Expected numeric feature: {k}')
     return facts
+
+
+def complete_json(model: Model, system: str, payload, schema: dict | None):
+    """Call a model for JSON and validate that its top-level shape is JSON.
+
+    Domain validation remains the caller's responsibility.  Custom adapters
+    only need ``complete``; adapters may implement ``complete_json`` to use a
+    provider's native structured-output facility.
+    """
+    user = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+    method = getattr(model, 'complete_json', None)
+    raw = method(system, user, schema) if method and schema is not None else model.complete(system, user)
+    if not isinstance(raw, str):
+        raise ValueError('Model must return JSON text')
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError('Model returned invalid JSON') from exc

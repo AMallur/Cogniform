@@ -1,24 +1,14 @@
-# Publishing Cogniform 0.1.0
+# Publishing Cogniform
 
-This release candidate has not been uploaded to PyPI. Publishing requires control of an authorized PyPI account. Never share API tokens in chat or commit them to Git.
+Cogniform uses PyPI Trusted Publishing. No API token is stored in the repository.
 
-## GitHub Trusted Publishing
+## 0.2.0 process
 
-1. Verify name availability and suitability on PyPI.
-2. Visit https://pypi.org/manage/account/publishing/ and configure a pending publisher with project name cogniform, owner AMallur, repository name Cogniform, workflow release.yml and environment pypi.
-3. Configure the pypi environment in GitHub repository settings, restricting deployments to main and adding review protection where supported.
-4. Confirm CI passes. Open https://github.com/AMallur/Cogniform/actions/workflows/release.yml and manually run **Release to PyPI** on main. Approve the environment if required.
-5. Verify the uploaded package with python -m pip install cogniform==0.1.0 in a clean environment.
+1. Confirm `pyproject.toml` and `cogniform.__version__` both say `0.2.0`.
+2. Run the full test suite on a clean checkout.
+3. Build distributions and run `twine check --strict`.
+4. Push the reviewed commit containing `.github/publish/0.2.0.request` to `main`.
+5. The release workflow retests Python 3.10–3.14, builds once, validates both artifacts, and publishes from the protected `pypi` environment using OIDC.
+6. Verify the GitHub conclusion and public PyPI project/version pages.
 
-## Direct upload alternative
-
-Create an authorized PyPI API token at https://pypi.org/manage/account/token/ (account-wide for the initial publication; project-scoped thereafter). From the repository directory:
-
-```sh
-python -m pip install --upgrade build twine
-python -m build
-python -m twine check --strict dist/*
-python -m twine upload --username __token__ dist/*
-```
-
-Enter the token only at the local password prompt. Uploading makes the version public and reserves it; review all files before publishing. For subsequent releases update both pyproject.toml and __version__, rerun tests, build, and publish a new version.
+PyPI versions are immutable. If 0.2.0 already exists or an upload is partial, fix the issue and publish a new version rather than replacing artifacts.
