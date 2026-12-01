@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cogniform"
+version = "0.1.0"
+description = "Learn, inspect, transfer and evaluate decision policies from expert demonstrations."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+keywords = ["ai", "decision-policy", "imitation-learning", "agents", "explainability"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering :: Artificial Intelligence"]
+
+[project.urls]
+Repository = "https://github.com/AMallur/Cogniform"
+Issues = "https://github.com/AMallur/Cogniform/issues"
+
+[project.scripts]
+cogniform = "cogniform.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

@@ -1,0 +1,98 @@
+[
+  {
+    "facts": {
+      "risk": "low",
+      "missed_deadlines": 1,
+      "alternative": true
+    },
+    "decision": "continue"
+  },
+  {
+    "facts": {
+      "risk": "low",
+      "missed_deadlines": 1,
+      "alternative": false
+    },
+    "decision": "continue"
+  },
+  {
+    "facts": {
+      "risk": "low",
+      "missed_deadlines": 4,
+      "alternative": true
+    },
+    "decision": "replace"
+  },
+  {
+    "facts": {
+      "risk": "low",
+      "missed_deadlines": 4,
+      "alternative": false
+    },
+    "decision": "monitor"
+  },
+  {
+    "facts": {
+      "risk": "low",
+      "missed_deadlines": 7,
+      "alternative": true
+    },
+    "decision": "replace"
+  },
+  {
+    "facts": {
+      "risk": "low",
+      "missed_deadlines": 7,
+      "alternative": false
+    },
+    "decision": "monitor"
+  },
+  {
+    "facts": {
+      "risk": "high",
+      "missed_deadlines": 1,
+      "alternative": true
+    },
+    "decision": "escalate"
+  },
+  {
+    "facts": {
+      "risk": "high",
+      "missed_deadlines": 1,
+      "alternative": false
+    },
+    "decision": "escalate"
+  },
+  {
+    "facts": {
+      "risk": "high",
+      "missed_deadlines": 4,
+      "alternative": true
+    },
+    "decision": "escalate"
+  },
+  {
+    "facts": {
+      "risk": "high",
+      "missed_deadlines": 4,
+      "alternative": false
+    },
+    "decision": "escalate"
+  },
+  {
+    "facts": {
+      "risk": "high",
+      "missed_deadlines": 7,
+      "alternative": true
+    },
+    "decision": "escalate"
+  },
+  {
+    "facts": {
+      "risk": "high",
+      "missed_deadlines": 7,
+      "alternative": false
+    },
+    "decision": "escalate"
+  }
+]
